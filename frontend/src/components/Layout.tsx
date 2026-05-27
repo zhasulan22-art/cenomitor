@@ -13,6 +13,8 @@ function useDark() {
   return { dark, toggle };
 }
 
+const DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, logout } = useAuth();
@@ -71,6 +73,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        {DEMO && (
+          <div className="flex-shrink-0 bg-indigo-600 text-white text-xs text-center py-1.5 px-4">
+            🎮 Демо-режим — данные ненастоящие. Для реальной работы разверните backend.
+          </div>
+        )}
         <main className="flex-1 overflow-y-auto p-4 lg:p-6">
           {children}
         </main>
