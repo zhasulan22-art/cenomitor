@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Pencil, Trash2, Check, X, Search } from 'lucide-react';
+import { Star, Pencil, Trash2, Search } from 'lucide-react';
 import api from '../api/client';
 import { TrackedItem, TrackedStatus } from '../types';
 

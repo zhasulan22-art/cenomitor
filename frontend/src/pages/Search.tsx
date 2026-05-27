@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search as SearchIcon, SlidersHorizontal, ExternalLink, Star, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { Search as SearchIcon, SlidersHorizontal, Star, ChevronDown, ChevronUp, X } from 'lucide-react';
 import api from '../api/client';
 import { ProductWithPrices, Store, PriceHistory } from '../types';
 import PriceChart from '../components/PriceChart';
