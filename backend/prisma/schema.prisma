@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  password      String
+  name          String
+  role          Role           @default(MEMBER)
+  createdAt     DateTime       @default(now())
+  trackedItems  TrackedItem[]
+  notifications Notification[]
+  settings      UserSettings?
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+model UserSettings {
+  id                Int     @id @default(autoincrement())
+  userId            Int     @unique
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailEnabled      Boolean @default(true)
+  pushEnabled       Boolean @default(true)
+  telegramEnabled   Boolean @default(false)
+  discountThreshold Float   @default(15)
+  telegramChatId    String?
+}
+
+model Store {
+  id                Int           @id @default(autoincrement())
+  name              String
+  url               String
+  city              String        @default("Алматы")
+  deliveryAvailable Boolean       @default(true)
+  isActive          Boolean       @default(true)
+  lastScrapedAt     DateTime?
+  priceRecords      PriceRecord[]
+  trackedItems      TrackedItem[]
+  notifications     Notification[]
+}
+
+model Product {
+  id           Int           @id @default(autoincrement())
+  name         String
+  brand        String?
+  category     String
+  unit         String?
+  imageUrl     String?
+  createdAt    DateTime      @default(now())
+  priceRecords PriceRecord[]
+  trackedItems TrackedItem[]
+}
+
+model PriceRecord {
+  id          Int      @id @default(autoincrement())
+  productId   Int
+  storeId     Int
+  price       Float
+  oldPrice    Float?
+  discountPct Float?
+  inStock     Boolean  @default(true)
+  scrapedAt   DateTime @default(now())
+  url         String?
+  product     Product  @relation(fields: [productId], references: [id])
+  store       Store    @relation(fields: [storeId], references: [id])
+}
+
+model TrackedItem {
+  id            Int            @id @default(autoincrement())
+  userId        Int
+  productId     Int
+  storeId       Int?
+  targetPrice   Float
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product       Product        @relation(fields: [productId], references: [id])
+  store         Store?         @relation(fields: [storeId], references: [id])
+  notifications Notification[]
+}
+
+model Notification {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  trackedItemId Int?
+  type          NotifType
+  message       String
+  price         Float?
+  storeId       Int?
+  sentAt        DateTime     @default(now())
+  readAt        DateTime?
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trackedItem   TrackedItem? @relation(fields: [trackedItemId], references: [id])
+  store         Store?       @relation(fields: [storeId], references: [id])
+}
+
+enum NotifType {
+  PRICE_DROP
+  TARGET_REACHED
+  PRICE_RISE
+  DISCOUNT_ALERT
+}
